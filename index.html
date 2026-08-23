@@ -1,0 +1,35 @@
+<script>
+    function generateLoadstring() {
+        const rawScript = document.getElementById('rawScript').value.trim();
+        if (!rawScript) {
+            alert('กรุณากรอกสคริปต์ดิบก่อนกดสร้าง!');
+            return;
+        }
+
+        try {
+            // แก้ไขปัญหาการเข้ารหัสภาษาไทยและอักขระพิเศษด้วย TextEncoder
+            const utf8Bytes = new TextEncoder().encode(rawScript);
+            let binaryString = '';
+            for (let i = 0; i < utf8Bytes.length; i++) {
+                binaryString += String.fromCharCode(utf8Bytes[i]);
+            }
+            const encodedData = btoa(binaryString);
+            
+            // รูปแบบจำลอง URL ปลายทางสไตล์ FlowAuth
+            const mockUrl = `https://flowauth.net/api/v1/script?token=gold_${Math.random().toString(36).substring(2, 10)}`;
+            const loadstringCode = `loadstring(game:HttpGet("${mockUrl}"))()`;
+
+            document.getElementById('loadstringOutput').innerText = loadstringCode;
+            document.getElementById('outputSection').style.display = 'block';
+        } catch (error) {
+            alert('เกิดข้อผิดพลาดในการแปลงสคริปต์: ' + error.message);
+        }
+    }
+
+    function copyToClipboard() {
+        const text = document.getElementById('loadstringOutput').innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            alert('คัดลอก Loadstring สำเร็จ!');
+        });
+    }
+</script>
